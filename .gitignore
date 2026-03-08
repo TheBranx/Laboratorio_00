@@ -1,0 +1,20 @@
+# Áreas de compilación y binarios
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+FileOpenOrder/
+
+# Archivos de Visual Studio
+.vs/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Archivos de sistema y otros
+.DS_Store
+*.pyc

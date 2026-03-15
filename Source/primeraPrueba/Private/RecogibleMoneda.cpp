@@ -1,56 +1,61 @@
 #include "RecogibleMoneda.h"
 #include "DrawDebugHelpers.h"
 
-// Constructor
+// CONSTRUCTOR: Aqui es donde doy vida a mi objeto. Defino sus valores iniciales 
+// y configuro sus componentes principales para que existan en el juego.
 ARecogibleMoneda::ARecogibleMoneda()
 {
-	// Configura este actor para llamar a Tick() cada fotograma
+	// Permito que mi objeto ejecute logica en cada fotograma.
 	PrimaryActorTick.bCanEverTick = true;
 
-	// Inicialización de Propiedades
+	// PROPIEDADES: Defino los valores iniciales de mi moneda, como el puntaje.
 	ValorMoneda = 10;
-	VelocidadGiro = 100.0f; // Osea gira 100 grados por segundo
+	VelocidadGiro = 100.0f;
 
-	// Crear el componente de colisión (raíz del actor)
+	// PROPIEDAD Y OBJETO: Creo mi componente de colision. Es la parte del objeto 
+	// que funciona como sensor para detectar al jugador.
 	ColisionadorEsfera = CreateDefaultSubobject<USphereComponent>(TEXT("ColisionadorEsfera"));
-	RootComponent = ColisionadorEsfera; // Hacemos que sea el componente principal
-	ColisionadorEsfera->InitSphereRadius(50.0f); // Radio de la esfera
-	ColisionadorEsfera->SetCollisionProfileName(TEXT("Trigger")); // Configurar como disparador
+	RootComponent = ColisionadorEsfera;
+	ColisionadorEsfera->InitSphereRadius(50.0f);
+	ColisionadorEsfera->SetCollisionProfileName(TEXT("Trigger"));
 
-	// Crear el componente de malla (la parte visual)
+	// PROPIEDAD: Creo la malla visual para que mi objeto sea visible en el mundo 3D.
 	MallaMoneda = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MallaMoneda"));
-	MallaMoneda->SetupAttachment(RootComponent); // Lo adjuntamos a la colision raiz
-	MallaMoneda->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Desactivar colision en la malla
+	MallaMoneda->SetupAttachment(RootComponent);
+	MallaMoneda->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-	// Escuchar cuando algo entra en la colisión
+	// METODO Y LOGICA: Enlazo mi componente de colision con mi funcion personalizada. 
+	// Asi, cuando el sensor detecta algo, mi logica de juego se activa.
 	ColisionadorEsfera->OnComponentBeginOverlap.AddDynamic(this, &ARecogibleMoneda::AlTocarMoneda);
 }
-// Se llama al inicio
+
 void ARecogibleMoneda::BeginPlay()
 {
 	Super::BeginPlay();
 }
 
-// Logica de juego que se ejecuta cada fotograma
+// METODO TICK: Aqui programo la logica de movimiento. Multiplico la velocidad 
+// por DeltaTime para que el giro sea fluido sin importar los FPS de la PC.
 void ARecogibleMoneda::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// Logica de giro osea rotar la malla sobre su eje Z
 	FRotator NuevaRotacion = GetActorRotation();
-	NuevaRotacion.Yaw += VelocidadGiro * DeltaTime; // Actualizar el angulo
-	SetActorRotation(NuevaRotacion); // Aplicar la nueva rotación al actor
+	NuevaRotacion.Yaw += VelocidadGiro * DeltaTime;
+	SetActorRotation(NuevaRotacion);
 }
 
-// Logica de interaccion al tocar la moneda
+// METODO DE INTERACCION: Esta es la logica central de mi juego. Si el objeto 
+// que toca la moneda es el jugador, muestro un mensaje y destruyo la moneda.
 void ARecogibleMoneda::AlTocarMoneda(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (OtherActor && OtherActor != this) // Asegurarse de que no sea la propia moneda
+	// Verifico que el objeto que entro en contacto no sea la moneda misma.
+	if (OtherActor && OtherActor != this)
 	{
-		// 1. Mostrar mensaje en pantalla
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("¡Moneda Recogida!"));
+		// Logica de salida: Muestro en pantalla que el objeto fue recolectado.
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Moneda Recogida"));
 
-		// 2. Destruir el objeto moneda
+		// METODO DE DESTRUCCION: Elimino la instancia del objeto de la memoria.
 		Destroy();
 	}
 }
